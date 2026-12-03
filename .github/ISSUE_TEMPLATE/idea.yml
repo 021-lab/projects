@@ -1,0 +1,22 @@
+name: Идея
+description: Предложение для Проекта
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Проект
+      description: К какому Проекту относится?
+      options:
+        - Зеркало
+        - Не знаю
+        - Другой (напишу ниже)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Описание
+      description: Что вы предлагаете и зачем?
+    validations:
+      required: true

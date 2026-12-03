@@ -1,0 +1,22 @@
+name: Интеграция
+description: Обсуждение интеграции Проекта с другими системами
+labels: ["integration"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Проект
+      description: К какому Проекту относится?
+      options:
+        - Зеркало
+        - Не знаю
+        - Другой (напишу ниже)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Описание
+      description: Что с чем интегрируем, что уже есть, какие вопросы?
+    validations:
+      required: true

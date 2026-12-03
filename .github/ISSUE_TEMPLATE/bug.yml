@@ -1,0 +1,22 @@
+name: Проблема
+description: Что-то работает не так
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Проект
+      description: К какому Проекту относится?
+      options:
+        - Зеркало
+        - Не знаю
+        - Другой (напишу ниже)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Описание
+      description: Что произошло и что вы ожидали?
+    validations:
+      required: true
