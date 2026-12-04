@@ -37,6 +37,8 @@ def main():
     p = sub.add_parser("connect"); p.add_argument("--name", required=True); p.add_argument("--operator", required=True)
     p.add_argument("--purpose", required=True); p.add_argument("--scope", action="append", required=True)
     p = sub.add_parser("ask"); p.add_argument("--name", required=True); p.add_argument("question")
+    p = sub.add_parser("build"); p.add_argument("--name", required=True); p.add_argument("--target", required=True); p.add_argument("--ref")
+    p = sub.add_parser("restart"); p.add_argument("--name", required=True); p.add_argument("--target", required=True)
     p = sub.add_parser("read"); p.add_argument("--name", required=True)
     a = ap.parse_args()
     if a.cmd == "init":
@@ -50,6 +52,10 @@ def main():
             ("sign_key", pub_b64(load_sign(a.name))), ("age_recipient", recipient(a.name)), ("scopes", a.scope)]))
     elif a.cmd == "ask":
         sys.stdout.write(message(a.name, "ask", [("question", a.question.replace("\n", " "))]))
+    elif a.cmd == "build":
+        sys.stdout.write(message(a.name, "command", [("action", "build"), ("target", a.target)] + ([("ref", a.ref)] if a.ref else [])))
+    elif a.cmd == "restart":
+        sys.stdout.write(message(a.name, "command", [("action", "restart"), ("target", a.target)]))
     elif a.cmd == "read":
         m = re.search(r"(-----BEGIN AGE ENCRYPTED FILE-----.*?-----END AGE ENCRYPTED FILE-----)", sys.stdin.read(), re.S)
         if not m: raise SystemExit("в тексте нет зашифрованного ответа")

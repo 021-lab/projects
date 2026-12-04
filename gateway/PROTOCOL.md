@@ -15,7 +15,7 @@
 ````
 ```gateway
 v: 1
-type: connect | ask
+type: connect | ask | command
 agent: my-agent
 nonce: 6f1c…            # случайные 16 байт hex, не повторяются
 created: 2026-12-04T04:00:00Z
@@ -55,8 +55,26 @@ created: 2026-12-04T04:00:00Z
    Метка `gateway:answered`, issue закрывается. Ответ сохраняется в `knowledge/`.
 5. Отказ (нет прав, закрытая зона, владелец отклонил) — комментарий с кодом причины без подробностей, метка `gateway:refused`.
 
+## Команды (`type: command`)
+Заголовок issue: `[gateway] command <agent>`. Поля: `action: build`, `target: inbox-ios`, необязательно `ref` (имя существующей ветки на маке; по умолчанию текущая). Нужно право `build:<target>`.
+
+```
+python gateway_agent.py build --name my-agent --target inbox-ios
+```
+
+Команда всегда ждёт одобрения, независимо от режима агента. Собирается только закоммиченное состояние (коммит фиксируется при приёме); незакоммиченные файлы в ветке дают отказ `uncommitted`. Произвольные команды и аргументы не принимаются. Не больше одной сборки одновременно и не чаще раза в 10 минут. Результат (успех/ошибка, коммит, номер сборки, очищенный хвост лога) приходит как `gateway-answer`.
+
+### Перезапуск (`action: restart`)
+`target: inbox`, право `restart:inbox`, `ref` не принимается.
+
+```
+python gateway_agent.py restart --name my-agent --target inbox
+```
+
+У агента в режиме `allow` выполняется без одобрения, иначе ждёт его. Не чаще раза в 10 минут. Сервис перезапускается как есть (без git), затем проверяется `/health`; лог сервера не передаётся.
+
 ## Коды отказа
-`bad-signature`, `unknown-agent`, `expired`, `replay`, `out-of-scope`, `owner-denied`, `no-data`.
+`bad-signature`, `unknown-agent`, `expired`, `replay`, `out-of-scope`, `owner-denied`, `no-data`, `uncommitted`.
 
 ## Отзыв
 Владелец отзывает агента на телефоне. Гейтвей удаляет его ключи из реестра; новые сообщения получают `unknown-agent`.
